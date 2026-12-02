@@ -239,3 +239,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #ffc247; outline-
 .pro-metric strong { font-size:20px; }
 .pro-actions { display:grid; gap:10px; width:100%; max-width:520px; }
 @media(max-width:360px){ .pro-dashboard {grid-template-columns:1fr;} }
+
+/* Contraste do histórico de clientes */
+#clientes-historico > p { color: var(--texto-suave); }
+#clientes-historico > p:first-child { color: var(--texto-claro); font-weight: 600; }
