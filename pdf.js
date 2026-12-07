@@ -51,7 +51,7 @@
       doc.setFillColor(...AMARELO);
       doc.rect(0, headerH, pageWidth, 1.5, 'F');
       const logoSize = 46;
-      doc.addImage(LOGO_BASE64, 'PNG', centro - logoSize/2, (headerH-logoSize)/2, logoSize, logoSize);
+      doc.addImage(validarLogo(perfilLogo) || LOGO_BASE64, validarLogo(perfilLogo) ? 'JPEG' : 'PNG', centro - logoSize/2, (headerH-logoSize)/2, logoSize, logoSize);
 
       let y = headerH + 14;
       const hoje = new Date();
@@ -208,7 +208,7 @@
       doc.setFillColor(...AMARELO);
       doc.rect(0, headerH, pageWidth, 1.5, 'F');
       const logoSize = 46;
-      doc.addImage(LOGO_BASE64, 'PNG', centro - logoSize/2, (headerH-logoSize)/2, logoSize, logoSize);
+      doc.addImage(validarLogo(perfilLogo) || LOGO_BASE64, validarLogo(perfilLogo) ? 'JPEG' : 'PNG', centro - logoSize/2, (headerH-logoSize)/2, logoSize, logoSize);
 
       let y = headerH + 14;
       const hoje = new Date();
@@ -337,7 +337,7 @@
       doc.setFillColor(...AMARELO);
       doc.rect(0, headerH, pageWidth, 1.5, 'F');
       const logoSize = 46;
-      doc.addImage(LOGO_BASE64, 'PNG', centro - logoSize/2, (headerH-logoSize)/2, logoSize, logoSize);
+      doc.addImage(validarLogo(perfilLogo) || LOGO_BASE64, validarLogo(perfilLogo) ? 'JPEG' : 'PNG', centro - logoSize/2, (headerH-logoSize)/2, logoSize, logoSize);
 
       let y = headerH + 14;
       const hoje = new Date();
@@ -513,7 +513,7 @@
       doc.setFillColor(...AMARELO);
       doc.rect(0, headerH, pageWidth, 1.5, 'F');
       const logoSize = 46;
-      doc.addImage(LOGO_BASE64, 'PNG', centro - logoSize / 2, (headerH - logoSize) / 2, logoSize, logoSize);
+      doc.addImage(validarLogo(perfilLogo) || LOGO_BASE64, validarLogo(perfilLogo) ? 'JPEG' : 'PNG', centro - logoSize / 2, (headerH - logoSize) / 2, logoSize, logoSize);
 
       let y = headerH + 20;
 
@@ -655,7 +655,7 @@
       doc.setFillColor(...AMARELO);
       doc.rect(0, headerH, pageWidth, 1.5, 'F');
       const logoSize = 46;
-      doc.addImage(LOGO_BASE64, 'PNG', centro - logoSize/2, (headerH-logoSize)/2, logoSize, logoSize);
+      doc.addImage(validarLogo(perfilLogo) || LOGO_BASE64, validarLogo(perfilLogo) ? 'JPEG' : 'PNG', centro - logoSize/2, (headerH-logoSize)/2, logoSize, logoSize);
 
       let y = headerH + 14;
 
