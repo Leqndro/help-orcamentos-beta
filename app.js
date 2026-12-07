@@ -50,6 +50,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
   let itemSelecionado = null;
   let camposX2Ativos = new Set();
   let orcamentoAtual = []; // { categoria, nome, quantidade, unidade, maoDeObraUnit, valorFixo, total }
+  let condicoesComerciais = {};
   let dadosCliente = { nome: '', empresa: '', telefone: '', endereco: '', obs: '' };
   const configSalva = carregarConfig();
   let meuTelefone = configSalva.meuTelefone || '';
@@ -72,6 +73,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
 
   /* ---------- TELA 0: SPLASH / NOVO ORÇAMENTO ---------- */
   function novoOrcamento() {
+    condicoesComerciais = {};
     orcamentoAtual = [];
     orcamentoEmEdicaoId = null;
     dadosCliente = { nome: '', empresa: '', telefone: '', endereco: '', obs: '' };
@@ -802,6 +804,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     document.getElementById('relatorio-total').textContent =
       'R$ ' + total.toFixed(2).replace('.', ',');
 
+    preencherCondicoes();
     irPara('tela-relatorio');
   }
 
@@ -817,6 +820,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
   }
 
   function salvarOrcamentoAtual() {
+    if(!lerCondicoes())return;
     if (orcamentoAtual.length === 0) {
       alert('Adicione ao menos um item antes de salvar.');
       return;
@@ -830,6 +834,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
         orcamentosSalvos[idx] = {
           ...orcamentosSalvos[idx],
           dadosCliente: JSON.parse(JSON.stringify(dadosCliente)),
+          condicoes: {...condicoesComerciais},
           itens: JSON.parse(JSON.stringify(orcamentoAtual)),
           total,
           dataAtualizacao: agora,
@@ -843,6 +848,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
       orcamentosSalvos.push({
         id: orcamentoEmEdicaoId,
         dadosCliente: JSON.parse(JSON.stringify(dadosCliente)),
+          condicoes: {...condicoesComerciais},
         itens: JSON.parse(JSON.stringify(orcamentoAtual)),
         total,
         dataCriacao: agora,
@@ -976,6 +982,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     const orc = orcamentosSalvos.find(o => o.id === orcamentoSelecionadoId);
     if (!orc) return;
     dadosCliente = JSON.parse(JSON.stringify(orc.dadosCliente));
+    condicoesComerciais = {...(orc.condicoes||{})};
     orcamentoAtual = JSON.parse(JSON.stringify(orc.itens));
     orcamentoEmEdicaoId = orc.id;
     renderizarResumo();
@@ -985,6 +992,9 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
   function enviarOrcamentoSalvo() {
     const orc = orcamentosSalvos.find(o => o.id === orcamentoSelecionadoId);
     if (!orc) return;
+    if(!condicoesValidas(orc.condicoes)){editarOrcamentoSalvo();finalizarOrcamento();alert('Preencha as condições comerciais e salve antes de gerar o PDF.');return;}
+    const condicoesBackup = condicoesComerciais;
+    condicoesComerciais = {...orc.condicoes};
     const orcamentoAtualBackup = orcamentoAtual;
     const dadosClienteBackup = dadosCliente;
     orcamentoAtual = orc.itens;
@@ -994,6 +1004,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     } finally {
       orcamentoAtual = orcamentoAtualBackup;
       dadosCliente = dadosClienteBackup;
+      condicoesComerciais = condicoesBackup;
     }
   }
 
@@ -1047,6 +1058,7 @@ function trocarContaPro(uid) {
   meuNome = cfg.meuNome || ''; meuTelefone = cfg.meuTelefone || ''; perfilEmail = cfg.perfilEmail || ''; perfilEndereco = cfg.perfilEndereco || ''; perfilLogo = cfg.perfilLogo || ''; perfilLogoRascunho = '';
   orcamentoAtual = []; orcamentoEmEdicaoId = null; orcamentoSelecionadoId = null;
   dadosCliente = {nome:'',empresa:'',telefone:'',endereco:'',obs:''};
+  condicoesComerciais = {};
   irPara('tela-splash');
   if (typeof atualizarPainelPro === 'function') atualizarPainelPro();
 }
@@ -1094,3 +1106,8 @@ perfilEl('perfil-logo').addEventListener('change',async e=>{
  finally{URL.revokeObjectURL(url);if(c===perfilCtx){c.busy=false;perfilEl('perfil-salvar').disabled=false;}}
 });
 perfilEl('perfil-logo-remover').onclick=()=>{if(!perfilCtx?.ready||perfilCtx.busy)return;perfilLogoRascunho='';perfilEl('perfil-logo').value='';perfilMostrarLogo();perfilEl('perfil-status').textContent='Salve o perfil para confirmar a remoção.';};
+
+function condicoesValidas(c){return !!c&&['Sim','Não','Parcial'].includes(c.materiais)&&Number.isInteger(Number(c.validade))&&Number(c.validade)>=1&&Number(c.validade)<=365&&typeof c.pagamento==='string'&&!!c.pagamento.trim()&&c.pagamento.length<=240;}
+function preencherCondicoes(){document.getElementById('cond-materiais').value=condicoesComerciais.materiais||'';document.getElementById('cond-validade').value=condicoesComerciais.validade||'';document.getElementById('cond-pagamento').value=condicoesComerciais.pagamento||'';}
+function lerCondicoes(){const c={materiais:document.getElementById('cond-materiais').value,validade:Number(document.getElementById('cond-validade').value),pagamento:document.getElementById('cond-pagamento').value.trim()};if(!condicoesValidas(c)){alert('Informe o fornecimento de materiais, a validade (1 a 365 dias) e a forma de pagamento.');return false;}condicoesComerciais=c;return true;}
+for(const id of ['cond-materiais','cond-validade','cond-pagamento'])document.getElementById(id).addEventListener('input',()=>{condicoesComerciais={materiais:document.getElementById('cond-materiais').value,validade:document.getElementById('cond-validade').value,pagamento:document.getElementById('cond-pagamento').value};});
