@@ -177,14 +177,13 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     itensPorCategoria[categoriaAtual.id].forEach(item => {
       const btn = document.createElement('button');
       btn.className = 'item-servico';
-      const badge = item.tipo === 'lista-materiais' ? 'lista' : (item.tipo === 'direto' ? 'valor' : (item.tipo ? 'm²' : (item.unidade === 'm' ? 'metros' : 'unid.')));
+      const badge = item.tipo === 'direto' ? 'valor' : (item.tipo ? 'm²' : (item.unidade === 'm' ? 'metros' : 'unid.'));
       btn.innerHTML = `
         <span class="nome">${item.nome}</span>
         <span class="badge">${badge}</span>
       `;
       btn.addEventListener('click', () => {
-        if (item.tipo === 'lista-materiais') abrirTelaMateriais();
-        else if (item.tipo) abrirFormularioMedidas(item);
+        if (item.tipo) abrirFormularioMedidas(item);
         else abrirFormulario(item);
       });
       lista.appendChild(btn);
@@ -671,7 +670,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
       total: total,
     };
 
-    // Guarda altura/largura separadas para o cálculo de materiais da Parede de dry wall
+    // Guarda altura/largura separadas para preservar as dimensões da parede
     if (itemSelecionado.id === 'parede') {
       const inputAltura = document.querySelector('.medida-input[data-campo="altura"]');
       const inputLargura = document.querySelector('.medida-input[data-campo="largura"]');
@@ -784,23 +783,6 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
           lista.appendChild(subtotal);
         }
       });
-    });
-
-    const materiaisDrywall = orcamentoAtual.some(it=>it.categoria==='Gesso') ? calcularMateriaisDrywall() : [];
-    document.getElementById('btn-pdf-drywall').style.display = materiaisDrywall.length > 0 ? 'block' : 'none';
-    materiaisDrywall.forEach(bloco => {
-      const box = document.createElement('div');
-      box.className = 'resumo-box';
-      box.style.marginTop = '4px';
-      let linhasHtml = bloco.itens.map(item =>
-        `<div class="resumo-linha"><span>${item.nome}</span><span>${item.quantidade == null ? "" : item.quantidade + " " + item.unidade}</span></div>`
-      ).join('');
-      box.innerHTML = `
-        <p class="resumo-titulo">MATERIAIS ESTIMADOS — ${bloco.titulo.toUpperCase()} (${bloco.area.toFixed(2)} m²)</p>
-        ${linhasHtml}
-        <p style="color:var(--texto-suave); font-size:11px; margin:8px 0 0 0;">Estimativa de mercado — confirme com seu fornecedor.</p>
-      `;
-      lista.appendChild(box);
     });
 
     document.getElementById('relatorio-total').textContent =
@@ -1018,25 +1000,6 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     orcamentoSelecionadoId = null;
     abrirTelaOrcamentosSalvos();
   }
-
-  /* ---------- TELA 3C: LISTA DE MATERIAIS (PINTURA) ---------- */
-  function abrirTelaMateriais() {
-    const container = document.getElementById('materiais-campos');
-    container.innerHTML = '';
-    adicionarCamposMateriais(5);
-    irPara('tela-materiais');
-  }
-
-  function adicionarCamposMateriais(qtd) {
-    const container = document.getElementById('materiais-campos');
-    for (let i = 0; i < qtd; i++) {
-      const div = document.createElement('div');
-      div.className = 'campo';
-      div.innerHTML = `<input type="text" class="material-input" placeholder="Ex: 2 latas de tinta branca 18L">`;
-      container.appendChild(div);
-    }
-  }
-
 
   /* ---------- INICIALIZAÇÃO ---------- */
   renderizarResumo();
