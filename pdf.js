@@ -143,7 +143,7 @@
     }
   }
 
-  function gerarEEnviarPDF() {
+  function gerarEEnviarPDF(dataEmissao) {
  if(!orcamentoAtual.length){alert('Adicione ao menos um item antes de gerar o PDF.');return;}
  try{
  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
@@ -151,7 +151,7 @@
  const money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}).replace(/\u00a0/g,' ');
  const qty=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
  const str=v=>String(v??'').trim();
- const date=new Date().toLocaleDateString('pt-BR');
+ const date=new Date(dataEmissao||Date.now()).toLocaleDateString('pt-BR');
  const font=(size=10,bold=false,color=navy)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(...color);};
  const wrap=(v,w)=>doc.splitTextToSize(str(v),w);
  const line=(v,x,y,opts={})=>doc.text(str(v),x,y,opts);
