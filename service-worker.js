@@ -1,4 +1,4 @@
-const CACHE_NAME = 'help-orcamentos-beta-v36';
+const CACHE_NAME = 'help-orcamentos-beta-v37';
 const ARQUIVOS_CACHE = [
   './index.html',
   './manifest.json',
