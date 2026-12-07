@@ -1008,19 +1008,19 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     abrirTelaOrcamentosSalvos();
   }
 
-  function statusBase(o){return ['pendente','enviado','aprovado','recusado'].includes(o.status)?o.status:'pendente';}
+  function statusBase(o){return ['pendente','enviado','aprovado','recusado','executado'].includes(o.status)?o.status:'pendente';}
   function statusEfetivo(o){
-    const s=statusBase(o);if(s==='aprovado'||s==='recusado')return s;
+    const s=statusBase(o);if(s==='aprovado'||s==='recusado'||s==='executado')return s;
     const dias=Number(o.condicoes?.validade), data=new Date(o.dataEmissao||o.dataCriacao);
     if(!Number.isInteger(dias)||dias<1||!Number.isFinite(data.getTime()))return s;
     data.setHours(0,0,0,0);data.setDate(data.getDate()+dias+1);
     return Date.now()>=data.getTime()?'vencido':s;
   }
-  function rotuloStatus(s){return ({pendente:'Pendente',enviado:'Enviado',aprovado:'Aprovado',recusado:'Recusado',vencido:'Vencido'})[s]||'Pendente';}
+  function rotuloStatus(s){return ({pendente:'Pendente',enviado:'Enviado',aprovado:'Aprovado',recusado:'Recusado',executado:'Executado',vencido:'Vencido'})[s]||'Pendente';}
   function salvarStatusOrcamento(){
     const o=orcamentosSalvos.find(x=>x.id===orcamentoSelecionadoId);
     const s=document.getElementById('alterar-status').value;
-    if(!o||!['pendente','enviado','aprovado','recusado'].includes(s))return;
+    if(!o||!['pendente','enviado','aprovado','recusado','executado'].includes(s))return;
     if(statusBase(o)===s)return;
     o.status=s;o.dataStatus=new Date().toISOString();o.dataAtualizacao=o.dataStatus;
     persistirOrcamentosSalvos();renderizarListaOrcamentosSalvos();abrirDetalheOrcamentoSalvo(o.id);
