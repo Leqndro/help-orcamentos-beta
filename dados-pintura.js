@@ -13,5 +13,4 @@
       { id: 'janelas',        nome: 'Janelas',   unidade: 'un' },
       { id: 'ferragens',      nome: 'Ferragens', unidade: 'un' },
       { id: 'outros-pintura', nome: 'Outros', unidade: 'un', personalizado: true },
-      { id: 'materiais',      nome: 'Materiais', tipo: 'lista-materiais' },
   ];
