@@ -1078,8 +1078,8 @@ perfilEl('perfil-form').addEventListener('submit',async e=>{
  e.preventDefault();const c=perfilCtx;if(!c||c.busy||!c.ready)return;
  const d=Object.fromEntries(perfilCampos.map(k=>[k,perfilEl('perfil-'+k).value.trim()]));if(!d.nome)return;d.logo_url=perfilLogoRascunho||null;
  c.busy=true;perfilEl('perfil-salvar').disabled=true;perfilEl('perfil-status').textContent='Salvando...';
- try{const {error}=await c.client.from('perfis').upsert({id:c.uid,...d,atualizado_em:new Date().toISOString()},{onConflict:'id'});if(c!==perfilCtx)return;if(error)throw error;perfilAplicar(d);perfilEl('perfil-status').textContent='Perfil salvo na nuvem.';}
- catch(e){if(c===perfilCtx)perfilEl('perfil-status').textContent='Não foi possível salvar. Tente novamente.';}
+ try{const {error}=await c.client.from('perfis').upsert({id:c.uid,...d,atualizado_em:new Date().toISOString()},{onConflict:'id'});if(c!==perfilCtx)return;if(error)throw error;perfilAplicar(d);perfilEl('perfil-status').textContent='Perfil salvo na nuvem.';alert('Perfil salvo na nuvem com sucesso!');}
+ catch(e){if(c===perfilCtx){perfilEl('perfil-status').textContent='Não foi possível salvar. Tente novamente.';alert('Não foi possível salvar o perfil. Verifique a conexão e tente novamente.');}}
  finally{if(c===perfilCtx){c.busy=false;perfilEl('perfil-salvar').disabled=false;}}
 });
 
