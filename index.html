@@ -271,7 +271,7 @@
         <p class="sub">Toque em um orçamento para ver detalhes</p>
       </div>
     </header>
-    <div class="campo" style="padding:12px 16px"><label for="filtro-status">Filtrar por status</label><select id="filtro-status" style="width:100%;padding:12px;background:var(--concreto);color:var(--texto-claro);border:1px solid var(--linha);border-radius:8px" onchange="renderizarListaOrcamentosSalvos()"><option value="">Todos</option><option value="pendente">Pendente</option><option value="enviado">Enviado</option><option value="aprovado">Aprovado</option><option value="recusado">Recusado</option><option value="vencido">Vencido</option></select></div><main id="lista-orcamentos-salvos"></main>
+    <div class="campo" style="padding:12px 16px"><label for="filtro-status">Filtrar por status</label><select id="filtro-status" style="width:100%;padding:12px;background:var(--concreto);color:var(--texto-claro);border:1px solid var(--linha);border-radius:8px" onchange="renderizarListaOrcamentosSalvos()"><option value="">Todos</option><option value="pendente">Pendente</option><option value="enviado">Enviado</option><option value="aprovado">Aprovado</option><option value="recusado">Recusado</option><option value="executado">Executado</option><option value="vencido">Vencido</option></select></div><main id="lista-orcamentos-salvos"></main>
   </section>
 
   <!-- ===== TELA 6: DETALHE DO ORÇAMENTO SALVO ===== -->
@@ -284,7 +284,7 @@
         <p class="sub" id="detalhe-data">Salvo em --/--/----</p>
       </div>
     </header>
-    <div class="campo" style="padding:12px 16px"><label>Status atual: <strong id="detalhe-status"></strong></label><select id="alterar-status" style="width:100%;padding:12px;background:var(--concreto);color:var(--texto-claro);border:1px solid var(--linha);border-radius:8px"><option value="pendente">Pendente</option><option value="enviado">Enviado</option><option value="aprovado">Aprovado</option><option value="recusado">Recusado</option></select><button class="btn btn-secundario btn-bloco" onclick="salvarStatusOrcamento()">Salvar status</button></div><main id="detalhe-conteudo"></main>
+    <div class="campo" style="padding:12px 16px"><label>Status atual: <strong id="detalhe-status"></strong></label><select id="alterar-status" style="width:100%;padding:12px;background:var(--concreto);color:var(--texto-claro);border:1px solid var(--linha);border-radius:8px"><option value="pendente">Pendente</option><option value="enviado">Enviado</option><option value="aprovado">Aprovado</option><option value="recusado">Recusado</option><option value="executado">Executado</option></select><button class="btn btn-secundario btn-bloco" onclick="salvarStatusOrcamento()">Salvar status</button></div><main id="detalhe-conteudo"></main>
     <footer style="display:flex; flex-direction:column; gap:10px;">
       <button class="btn btn-secundario btn-bloco" onclick="irPara('tela-splash')">Voltar ao painel principal</button>
       <button class="btn btn-primario btn-bloco" onclick="enviarOrcamentoSalvo()">📤 Gerar e compartilhar PDF</button>
@@ -350,7 +350,7 @@
 <script src="dados-ar-condicionado.js"></script>
 <script src="logo-data.js"></script>
 <script src="pdf.js?v=4.17"></script>
-<script src="app.js?v=4.14"></script>
+<script src="app.js?v=4.15"></script>
 <script src="pro.js?v=4.2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="cloud.js?v=4.3"></script>
