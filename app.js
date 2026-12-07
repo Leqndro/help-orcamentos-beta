@@ -19,7 +19,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
 
   function salvarConfig() {
     try {
-      localStorage.setItem(LS_CONFIG_KEY, JSON.stringify({ empresaNome, empresaCnpj, meuNome, meuTelefone }));
+      localStorage.setItem(LS_CONFIG_KEY, JSON.stringify({ empresaNome, empresaCnpj, meuNome, meuTelefone, perfilEmail, perfilEndereco }));
     } catch (e) { console.error('Erro ao salvar config:', e); }
   }
 
@@ -56,6 +56,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
   let empresaNome = configSalva.empresaNome || '';
   let empresaCnpj = configSalva.empresaCnpj || '';
   let meuNome = configSalva.meuNome || '';
+  let perfilEmail = configSalva.perfilEmail || '', perfilEndereco = configSalva.perfilEndereco || '';
   let modoMedidasDryWall = false;
   let drywallMedidasAtual = null;
   let orcamentosSalvos = carregarOrcamentosSalvos();
@@ -124,11 +125,13 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     dadosCliente.telefone = document.getElementById('cliente-telefone').value.trim();
     dadosCliente.endereco = document.getElementById('cliente-endereco').value.trim();
     dadosCliente.obs = document.getElementById('cliente-obs').value.trim();
+    if (!perfilConectado()) {
     meuTelefone = document.getElementById('meu-telefone').value.trim();
     empresaNome = document.getElementById('empresa-nome').value.trim();
     empresaCnpj = document.getElementById('empresa-cnpj').value.trim();
     meuNome = document.getElementById('meu-nome').value.trim();
     salvarConfig();
+    }
     renderizarResumo();
     irPara('tela-home');
   }
@@ -1040,9 +1043,41 @@ function trocarContaPro(uid) {
   orcamentosSalvos = carregarOrcamentosSalvos();
   const cfg = carregarConfig();
   empresaNome = cfg.empresaNome || ''; empresaCnpj = cfg.empresaCnpj || '';
-  meuNome = cfg.meuNome || ''; meuTelefone = cfg.meuTelefone || '';
+  meuNome = cfg.meuNome || ''; meuTelefone = cfg.meuTelefone || ''; perfilEmail = cfg.perfilEmail || ''; perfilEndereco = cfg.perfilEndereco || '';
   orcamentoAtual = []; orcamentoEmEdicaoId = null; orcamentoSelecionadoId = null;
   dadosCliente = {nome:'',empresa:'',telefone:'',endereco:'',obs:''};
   irPara('tela-splash');
   if (typeof atualizarPainelPro === 'function') atualizarPainelPro();
 }
+
+/* Perfil profissional: edição explícita, somente online. */
+let perfilCtx=null;
+const perfilCampos=['nome','empresa','cnpj','telefone','email','endereco'];
+const perfilEl=k=>document.getElementById(k);
+function perfilConectado(){return !!perfilCtx;}
+function perfilDados(){return {nome:meuNome,empresa:empresaNome,cnpj:empresaCnpj,telefone:meuTelefone,email:perfilEmail,endereco:perfilEndereco};}
+function perfilAplicar(d){meuNome=d.nome||'';empresaNome=d.empresa||'';empresaCnpj=d.cnpj||'';meuTelefone=d.telefone||'';perfilEmail=d.email||'';perfilEndereco=d.endereco||'';salvarConfig();for(const [id,v] of Object.entries({'meu-nome':meuNome,'empresa-nome':empresaNome,'empresa-cnpj':empresaCnpj,'meu-telefone':meuTelefone}))perfilEl(id).value=v;}
+function perfilPreencher(){const d=perfilDados();perfilCampos.forEach(k=>perfilEl('perfil-'+k).value=d[k]);}
+function perfilSession(client,uid){
+ if((perfilCtx?.uid||null)===(uid||null))return;
+ perfilCtx=uid?{client,uid,busy:false,ready:false}:null;
+ for(const id of ['meu-nome','empresa-nome','empresa-cnpj','meu-telefone'])perfilEl(id).readOnly=!!uid;
+ perfilPreencher();perfilEl('perfil-status').textContent='';perfilEl('perfil-salvar').disabled=true;
+ if(perfilCtx){const c=perfilCtx;setTimeout(()=>perfilCarregar(c),0);}
+}
+async function perfilCarregar(c){
+ if(c!==perfilCtx||c.busy)return;
+ c.busy=true;perfilEl('perfil-salvar').disabled=true;perfilEl('perfil-status').textContent='Carregando perfil...';
+ try{const {data,error}=await c.client.from('perfis').select('nome,empresa,cnpj,telefone,email,endereco').eq('id',c.uid).maybeSingle();if(c!==perfilCtx)return;if(error)throw error;if(data)perfilAplicar(data);perfilPreencher();c.ready=true;perfilEl('perfil-status').textContent=data?'Perfil sincronizado.':'Preencha e salve seu perfil.';}
+ catch(e){if(c===perfilCtx){c.ready=false;perfilEl('perfil-status').textContent='Não foi possível carregar o perfil. Volte e abra novamente.';}}
+ finally{if(c===perfilCtx){c.busy=false;perfilEl('perfil-salvar').disabled=!c.ready;}}
+}
+function abrirPerfil(){if(!perfilCtx){alert('Entre na sua conta para acessar o perfil.');return;}irPara('tela-perfil');perfilCarregar(perfilCtx);}
+perfilEl('perfil-form').addEventListener('submit',async e=>{
+ e.preventDefault();const c=perfilCtx;if(!c||c.busy||!c.ready)return;
+ const d=Object.fromEntries(perfilCampos.map(k=>[k,perfilEl('perfil-'+k).value.trim()]));if(!d.nome)return;
+ c.busy=true;perfilEl('perfil-salvar').disabled=true;perfilEl('perfil-status').textContent='Salvando...';
+ try{const {error}=await c.client.from('perfis').upsert({id:c.uid,...d,atualizado_em:new Date().toISOString()},{onConflict:'id'});if(c!==perfilCtx)return;if(error)throw error;perfilAplicar(d);perfilEl('perfil-status').textContent='Perfil salvo na nuvem.';}
+ catch(e){if(c===perfilCtx)perfilEl('perfil-status').textContent='Não foi possível salvar. Tente novamente.';}
+ finally{if(c===perfilCtx){c.busy=false;perfilEl('perfil-salvar').disabled=false;}}
+});
