@@ -659,6 +659,9 @@
  y+=5;
  }
  ensure(20);doc.setFillColor(...navy);doc.roundedRect(L,y,R-L,15,2,2,'F');font(11,true,[255,255,255]);line('TOTAL DO ORÇAMENTO',L+5,y+9.5);font(14,true,[255,255,255]);line(money(total),R-5,y+9.5,{align:'right'});
+ y+=23;
+ const c=condicoesComerciais||{};
+ block('CONDIÇÕES COMERCIAIS',[['Fornecimento de materiais',({'Sim':'Inclusos','Não':'Não inclusos — somente mão de obra','Parcial':'Parcialmente inclusos'})[c.materiais]||''],['Validade da proposta',c.validade?c.validade+' dias a partir da emissão':''],['Forma de pagamento',c.pagamento]]);
  const pages=doc.internal.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.setDrawColor(...gold);doc.line(L,280,R,280);font(8,false,gray);line('Help Orçamentos',L,286);line('Página '+p+' de '+pages,R,286,{align:'right'});}
  const filename='orcamento-'+(str(dadosCliente.nome)||'cliente').replace(/\s+/g,'-').toLowerCase()+'.pdf';
  const file=new File([doc.output('blob')],filename,{type:'application/pdf'});
