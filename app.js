@@ -835,6 +835,8 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
           condicoes: {...condicoesComerciais},
         itens: JSON.parse(JSON.stringify(orcamentoAtual)),
         total,
+        status: 'pendente',
+        dataEmissao: agora,
         dataCriacao: agora,
         dataAtualizacao: agora,
       });
@@ -891,8 +893,10 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
       container.innerHTML = '<p class="resumo-vazio">Nenhum orçamento salvo ainda</p>';
       return;
     }
-    const ordenados = [...orcamentosSalvos].sort((a, b) => b.dataAtualizacao.localeCompare(a.dataAtualizacao));
+    const filtro=document.getElementById('filtro-status').value;
+    const ordenados = orcamentosSalvos.filter(o=>!filtro||statusEfetivo(o)===filtro).sort((a, b) => b.dataAtualizacao.localeCompare(a.dataAtualizacao));
     container.innerHTML = '';
+    if(!ordenados.length){container.textContent='Nenhum orçamento neste status.';return;}
     ordenados.forEach(orc => {
       const btn = document.createElement('button');
       btn.className = 'categoria';
@@ -902,6 +906,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
         <div class="info">
           <p class="nome">${escaparHTML(nomeCliente)}</p>
           <p class="desc">${formatarDataHora(orc.dataAtualizacao)} · R$ ${orc.total.toFixed(2)}</p>
+          <p class="desc">${rotuloStatus(statusEfetivo(orc))}</p>
         </div>
         <div class="seta">›</div>
       `;
@@ -914,6 +919,8 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     const orc = orcamentosSalvos.find(o => o.id === id);
     if (!orc) { abrirTelaOrcamentosSalvos(); return; }
     orcamentoSelecionadoId = id;
+    document.getElementById('detalhe-status').textContent=rotuloStatus(statusEfetivo(orc));
+    document.getElementById('alterar-status').value=statusBase(orc);
 
     document.getElementById('detalhe-titulo').textContent = orc.dadosCliente?.nome || 'Cliente não informado';
     document.getElementById('detalhe-data').textContent =
@@ -984,7 +991,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     orcamentoAtual = orc.itens;
     dadosCliente = orc.dadosCliente;
     try {
-      gerarEEnviarPDF();
+      gerarEEnviarPDF(orc.dataEmissao||orc.dataCriacao);
     } finally {
       orcamentoAtual = orcamentoAtualBackup;
       dadosCliente = dadosClienteBackup;
@@ -999,6 +1006,24 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     persistirOrcamentosSalvos();
     orcamentoSelecionadoId = null;
     abrirTelaOrcamentosSalvos();
+  }
+
+  function statusBase(o){return ['pendente','enviado','aprovado','recusado'].includes(o.status)?o.status:'pendente';}
+  function statusEfetivo(o){
+    const s=statusBase(o);if(s==='aprovado'||s==='recusado')return s;
+    const dias=Number(o.condicoes?.validade), data=new Date(o.dataEmissao||o.dataCriacao);
+    if(!Number.isInteger(dias)||dias<1||!Number.isFinite(data.getTime()))return s;
+    data.setHours(0,0,0,0);data.setDate(data.getDate()+dias+1);
+    return Date.now()>=data.getTime()?'vencido':s;
+  }
+  function rotuloStatus(s){return ({pendente:'Pendente',enviado:'Enviado',aprovado:'Aprovado',recusado:'Recusado',vencido:'Vencido'})[s]||'Pendente';}
+  function salvarStatusOrcamento(){
+    const o=orcamentosSalvos.find(x=>x.id===orcamentoSelecionadoId);
+    const s=document.getElementById('alterar-status').value;
+    if(!o||!['pendente','enviado','aprovado','recusado'].includes(s))return;
+    if(statusBase(o)===s)return;
+    o.status=s;o.dataStatus=new Date().toISOString();o.dataAtualizacao=o.dataStatus;
+    persistirOrcamentosSalvos();renderizarListaOrcamentosSalvos();abrirDetalheOrcamentoSalvo(o.id);
   }
 
   /* ---------- INICIALIZAÇÃO ---------- */
@@ -1022,6 +1047,7 @@ function trocarContaPro(uid) {
   empresaNome = cfg.empresaNome || ''; empresaCnpj = cfg.empresaCnpj || '';
   meuNome = cfg.meuNome || ''; meuTelefone = cfg.meuTelefone || ''; perfilEmail = cfg.perfilEmail || ''; perfilEndereco = cfg.perfilEndereco || ''; perfilLogo = cfg.perfilLogo || ''; perfilLogoRascunho = '';
   orcamentoAtual = []; orcamentoEmEdicaoId = null; orcamentoSelecionadoId = null;
+  document.getElementById('filtro-status').value='';
   dadosCliente = {nome:'',empresa:'',telefone:'',endereco:'',obs:''};
   condicoesComerciais = {};
   irPara('tela-splash');
