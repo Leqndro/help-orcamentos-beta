@@ -794,7 +794,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
       box.className = 'resumo-box';
       box.style.marginTop = '4px';
       let linhasHtml = bloco.itens.map(item =>
-        `<div class="resumo-linha"><span>${item.nome}</span><span>${item.quantidade} ${item.unidade}</span></div>`
+        `<div class="resumo-linha"><span>${item.nome}</span><span>${item.quantidade == null ? "" : item.quantidade + " " + item.unidade}</span></div>`
       ).join('');
       box.innerHTML = `
         <p class="resumo-titulo">MATERIAIS ESTIMADOS — ${bloco.titulo.toUpperCase()} (${bloco.area.toFixed(2)} m²)</p>
