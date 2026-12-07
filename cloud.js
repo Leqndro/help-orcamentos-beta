@@ -29,7 +29,7 @@
      for(const [id,op] of Object.entries(q)){
        if(ctx!==c)return;
        const table=c.client.from('orcamentos');
-       const res=op.data?await table.upsert({usuario_id:c.uid,id_local:id,dados_completos:op.data,total:op.data.total,atualizado_em:new Date().toISOString()},{onConflict:'usuario_id,id_local'}):await table.delete().eq('usuario_id',c.uid).eq('id_local',id);
+       const res=op.data?await table.upsert({usuario_id:c.uid,id_local:id,dados_completos:op.data,total:op.data.total,status:op.data.status||'pendente',atualizado_em:new Date().toISOString()},{onConflict:'usuario_id,id_local'}):await table.delete().eq('usuario_id',c.uid).eq('id_local',id);
        if(res.error)throw res.error;
        const latest=read(c.uid);if(latest[id]?.stamp===op.stamp){delete latest[id];write(c.uid,latest);}
      }
