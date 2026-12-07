@@ -495,106 +495,26 @@
       }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const pageHeight = doc.internal.pageSize.getHeight();
-      const margemEsq = 14;
-      const margemDir = pageWidth - 14;
-      const centro = pageWidth / 2;
-
-      const CONCRETO = [43, 47, 51];
-      const AMARELO = [245, 166, 35];
-      const CINZA_TEXTO = [110, 110, 110];
-      const PRETO = [25, 25, 25];
-
-      // ---------- CABEÇALHO (logo) ----------
-      const headerH = 58;
-      doc.setFillColor(0, 0, 0);
-      doc.rect(0, 0, pageWidth, headerH, 'F');
-      doc.setFillColor(...AMARELO);
-      doc.rect(0, headerH, pageWidth, 1.5, 'F');
-      const logoSize = 46;
-      doc.addImage(validarLogo(perfilLogo) || LOGO_BASE64, validarLogo(perfilLogo) ? 'JPEG' : 'PNG', centro - logoSize / 2, (headerH - logoSize) / 2, logoSize, logoSize);
-
-      let y = headerH + 20;
-
-      doc.setFontSize(20);
-      doc.setFont(undefined, 'bold');
-      doc.setTextColor(...PRETO);
-      doc.text('RECIBO', centro, y, { align: 'center' });
-      y += 14;
-
-      // ---------- VALOR EM DESTAQUE ----------
-      doc.setFillColor(...CONCRETO);
-      doc.roundedRect(margemEsq, y, margemDir - margemEsq, 16, 2, 2, 'F');
-      doc.setFontSize(18);
-      doc.setTextColor(...AMARELO);
-      doc.text(`R$ ${valor.toFixed(2)}`, centro, y + 11, { align: 'center' });
-      doc.setFont(undefined, 'normal');
-      y += 28;
-
-      // ---------- TEXTO DO RECIBO ----------
-      doc.setTextColor(...PRETO);
-      doc.setFontSize(12);
-      const extenso = numeroPorExtenso(valor);
-      const docTexto = docPagador ? ` (${docPagador})` : '';
-      const textoRecibo =
-        `Recebi de ${pagador}${docTexto} a quantia de R$ ${valor.toFixed(2)} ` +
-        `(${extenso}), referente a ${referente}.`;
-      const linhas = doc.splitTextToSize(textoRecibo, margemDir - margemEsq);
-      doc.text(linhas, margemEsq, y);
-      y += linhas.length * 7 + 8;
-
-      if (formaPagamento) {
-        doc.setFontSize(11);
-        doc.setTextColor(...CINZA_TEXTO);
-        doc.text('Forma de pagamento: ' + formaPagamento, margemEsq, y);
-        doc.setTextColor(...PRETO);
-        y += 14;
-      }
-
-      // ---------- LOCAL E DATA ----------
-      y += 10;
-      const dataObj = dataStr ? new Date(dataStr + 'T00:00:00') : new Date();
-      const dataFormatada = String(dataObj.getDate()).padStart(2, '0') + '/' +
-        String(dataObj.getMonth() + 1).padStart(2, '0') + '/' + dataObj.getFullYear();
-      const localData = cidade ? `${cidade}, ${dataFormatada}` : dataFormatada;
-      doc.setFontSize(12);
-      doc.text(localData, centro, y, { align: 'center' });
-      y += 30;
-
-      // ---------- ASSINATURA ----------
-      doc.setDrawColor(...PRETO);
-      doc.line(centro - 45, y, centro + 45, y);
-      y += 6;
-      doc.setFontSize(11);
-      doc.text(empresaNome || meuNome || 'Assinatura', centro, y, { align: 'center' });
-      if (empresaCnpj) {
-        y += 6;
-        doc.setFontSize(9);
-        doc.setTextColor(...CINZA_TEXTO);
-        doc.text('CNPJ: ' + empresaCnpj, centro, y, { align: 'center' });
-      }
-
-      // ---------- RODAPÉ ----------
-      doc.setDrawColor(210, 210, 210);
-      doc.line(margemEsq, pageHeight - 22, margemDir, pageHeight - 22);
-      doc.setFontSize(8);
-      doc.setTextColor(...CINZA_TEXTO);
-      doc.text('Página 1 de 1', margemEsq, pageHeight - 15);
-      if (meuNome || meuTelefone) {
-        let yRodape = pageHeight - 16;
-        doc.setFontSize(9);
-        doc.setTextColor(...PRETO);
-        if (meuNome) { doc.text('Emitido por: ' + meuNome, margemDir, yRodape, { align: 'right' }); yRodape += 5; }
-        if (meuTelefone) {
-          doc.setFontSize(8);
-          doc.setTextColor(...CINZA_TEXTO);
-          doc.text(meuTelefone, margemDir, yRodape, { align: 'right' });
-        }
-      }
-
-      adicionarMarcaDagua(doc);
-
+      const navy=[17,32,53], gold=[223,165,52], gray=[80,94,110], L=14,R=196;
+      const money=valor.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}).replace(/\u00a0/g,' ');
+      const dataFormatada=dataStr?dataStr.split('-').reverse().join('/'):new Date().toLocaleDateString('pt-BR');
+      let y;
+      function font(size,bold=false,color=navy){doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(...color);}
+      function header(){doc.setFillColor(...navy);doc.rect(0,0,210,37,'F');doc.setFillColor(...gold);doc.rect(0,37,210,1.2,'F');doc.addImage(validarLogo(perfilLogo)||LOGO_BASE64,validarLogo(perfilLogo)?'JPEG':'PNG',L,5,27,27);font(19,true,[255,255,255]);doc.text('RECIBO DE PAGAMENTO',46,16);font(9,false,[230,235,240]);doc.text('Data: '+dataFormatada,46,24);y=47;}
+      function ensure(h){if(y+h>272){doc.addPage();header();}}
+      function paragraph(value,size=10,color=gray){font(size,false,color);const lines=doc.splitTextToSize(String(value),R-L);for(const line of lines){ensure(6);font(size,false,color);doc.text(line,L,y);y+=5.5;}}
+      function heading(value){ensure(14);font(10,true);doc.text(value,L,y);y+=7;}
+      function field(label,value){if(value)paragraph(label+': '+value);}
+      header();
+      heading('RECEBEDOR');
+      field('Empresa',empresaNome);field('Profissional',meuNome);field('CPF/CNPJ',empresaCnpj);field('Telefone',meuTelefone);field('E-mail',perfilEmail);field('Endereço',perfilEndereco);y+=5;
+      heading('PAGADOR');field('Nome',pagador);field('CPF/CNPJ',docPagador);y+=5;
+      ensure(25);doc.setFillColor(...navy);doc.roundedRect(L,y,R-L,16,2,2,'F');font(10,true,[255,255,255]);doc.text('VALOR RECEBIDO',L+5,y+10);font(17,true,[255,255,255]);doc.text(money,R-5,y+11,{align:'right'});y+=25;
+      heading('DECLARAÇÃO DE RECEBIMENTO');
+      paragraph('Recebi de '+pagador+' a quantia de '+money+' ('+numeroPorExtenso(valor)+'), referente a '+referente+'.',11,navy);y+=4;
+      field('Forma de pagamento',formaPagamento);field('Local e data',(cidade?cidade+', ':'')+dataFormatada);y+=10;
+      ensure(36);y+=12;doc.setDrawColor(...navy);doc.line(55,y,155,y);y+=6;font(10,true);doc.text('Assinatura do recebedor',105,y,{align:'center'});y+=5;paragraph(empresaNome||meuNome||'');
+      const pages=doc.internal.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.setDrawColor(...gold);doc.line(L,280,R,280);font(8,false,gray);doc.text('Help Orçamentos',L,286);doc.text('Página '+p+' de '+pages,R,286,{align:'right'});}
       const nomeArquivo = `recibo-${pagador.replace(/\s+/g, '-').toLowerCase()}.pdf`;
       const blob = doc.output('blob');
       const arquivo = new File([blob], nomeArquivo, { type: 'application/pdf' });
