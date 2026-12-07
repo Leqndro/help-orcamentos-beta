@@ -1,4 +1,4 @@
-const CACHE_NAME = 'help-orcamentos-beta-v29';
+const CACHE_NAME = 'help-orcamentos-beta-v30';
 const ARQUIVOS_CACHE = [
   './index.html',
   './manifest.json',
@@ -13,7 +13,7 @@ const ARQUIVOS_CACHE = [
   './dados-alvenaria.js',
   './dados-ar-condicionado.js',
   './logo-data.js',
-  './pdf.js?v=4.12',
+  './pdf.js?v=4.13',
   './app.js?v=4.10',
   './pro.js?v=4.2',
   './auth.js?v=4.4',
