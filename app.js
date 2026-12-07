@@ -19,7 +19,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
 
   function salvarConfig() {
     try {
-      localStorage.setItem(LS_CONFIG_KEY, JSON.stringify({ empresaNome, empresaCnpj, meuNome, meuTelefone, perfilEmail, perfilEndereco }));
+      localStorage.setItem(LS_CONFIG_KEY, JSON.stringify({ empresaNome, empresaCnpj, meuNome, meuTelefone, perfilEmail, perfilEndereco, perfilLogo }));
     } catch (e) { console.error('Erro ao salvar config:', e); }
   }
 
@@ -57,6 +57,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
   let empresaCnpj = configSalva.empresaCnpj || '';
   let meuNome = configSalva.meuNome || '';
   let perfilEmail = configSalva.perfilEmail || '', perfilEndereco = configSalva.perfilEndereco || '';
+  let perfilLogo = configSalva.perfilLogo || '', perfilLogoRascunho = '';
   let modoMedidasDryWall = false;
   let drywallMedidasAtual = null;
   let orcamentosSalvos = carregarOrcamentosSalvos();
@@ -1043,7 +1044,7 @@ function trocarContaPro(uid) {
   orcamentosSalvos = carregarOrcamentosSalvos();
   const cfg = carregarConfig();
   empresaNome = cfg.empresaNome || ''; empresaCnpj = cfg.empresaCnpj || '';
-  meuNome = cfg.meuNome || ''; meuTelefone = cfg.meuTelefone || ''; perfilEmail = cfg.perfilEmail || ''; perfilEndereco = cfg.perfilEndereco || '';
+  meuNome = cfg.meuNome || ''; meuTelefone = cfg.meuTelefone || ''; perfilEmail = cfg.perfilEmail || ''; perfilEndereco = cfg.perfilEndereco || ''; perfilLogo = cfg.perfilLogo || ''; perfilLogoRascunho = '';
   orcamentoAtual = []; orcamentoEmEdicaoId = null; orcamentoSelecionadoId = null;
   dadosCliente = {nome:'',empresa:'',telefone:'',endereco:'',obs:''};
   irPara('tela-splash');
@@ -1055,9 +1056,9 @@ let perfilCtx=null;
 const perfilCampos=['nome','empresa','cnpj','telefone','email','endereco'];
 const perfilEl=k=>document.getElementById(k);
 function perfilConectado(){return !!perfilCtx;}
-function perfilDados(){return {nome:meuNome,empresa:empresaNome,cnpj:empresaCnpj,telefone:meuTelefone,email:perfilEmail,endereco:perfilEndereco};}
-function perfilAplicar(d){meuNome=d.nome||'';empresaNome=d.empresa||'';empresaCnpj=d.cnpj||'';meuTelefone=d.telefone||'';perfilEmail=d.email||'';perfilEndereco=d.endereco||'';salvarConfig();for(const [id,v] of Object.entries({'meu-nome':meuNome,'empresa-nome':empresaNome,'empresa-cnpj':empresaCnpj,'meu-telefone':meuTelefone}))perfilEl(id).value=v;}
-function perfilPreencher(){const d=perfilDados();perfilCampos.forEach(k=>perfilEl('perfil-'+k).value=d[k]);}
+function perfilDados(){return {nome:meuNome,empresa:empresaNome,cnpj:empresaCnpj,telefone:meuTelefone,email:perfilEmail,endereco:perfilEndereco,logo_url:perfilLogo};}
+function perfilAplicar(d){meuNome=d.nome||'';empresaNome=d.empresa||'';empresaCnpj=d.cnpj||'';meuTelefone=d.telefone||'';perfilEmail=d.email||'';perfilEndereco=d.endereco||'';perfilLogo=validarLogo(d.logo_url);salvarConfig();for(const [id,v] of Object.entries({'meu-nome':meuNome,'empresa-nome':empresaNome,'empresa-cnpj':empresaCnpj,'meu-telefone':meuTelefone}))perfilEl(id).value=v;}
+function perfilPreencher(){const d=perfilDados();perfilCampos.forEach(k=>perfilEl('perfil-'+k).value=d[k]);perfilLogoRascunho=validarLogo(d.logo_url);perfilEl('perfil-logo').value='';perfilMostrarLogo();}
 function perfilSession(client,uid){
  if((perfilCtx?.uid||null)===(uid||null))return;
  perfilCtx=uid?{client,uid,busy:false,ready:false}:null;
@@ -1068,16 +1069,28 @@ function perfilSession(client,uid){
 async function perfilCarregar(c){
  if(c!==perfilCtx||c.busy)return;
  c.busy=true;perfilEl('perfil-salvar').disabled=true;perfilEl('perfil-status').textContent='Carregando perfil...';
- try{const {data,error}=await c.client.from('perfis').select('nome,empresa,cnpj,telefone,email,endereco').eq('id',c.uid).maybeSingle();if(c!==perfilCtx)return;if(error)throw error;if(data)perfilAplicar(data);perfilPreencher();c.ready=true;perfilEl('perfil-status').textContent=data?'Perfil sincronizado.':'Preencha e salve seu perfil.';}
+ try{const {data,error}=await c.client.from('perfis').select('nome,empresa,cnpj,telefone,email,endereco,logo_url').eq('id',c.uid).maybeSingle();if(c!==perfilCtx)return;if(error)throw error;if(data)perfilAplicar(data);perfilPreencher();c.ready=true;perfilEl('perfil-status').textContent=data?'Perfil sincronizado.':'Preencha e salve seu perfil.';}
  catch(e){if(c===perfilCtx){c.ready=false;perfilEl('perfil-status').textContent='Não foi possível carregar o perfil. Volte e abra novamente.';}}
  finally{if(c===perfilCtx){c.busy=false;perfilEl('perfil-salvar').disabled=!c.ready;}}
 }
 function abrirPerfil(){if(!perfilCtx){alert('Entre na sua conta para acessar o perfil.');return;}irPara('tela-perfil');perfilCarregar(perfilCtx);}
 perfilEl('perfil-form').addEventListener('submit',async e=>{
  e.preventDefault();const c=perfilCtx;if(!c||c.busy||!c.ready)return;
- const d=Object.fromEntries(perfilCampos.map(k=>[k,perfilEl('perfil-'+k).value.trim()]));if(!d.nome)return;
+ const d=Object.fromEntries(perfilCampos.map(k=>[k,perfilEl('perfil-'+k).value.trim()]));if(!d.nome)return;d.logo_url=perfilLogoRascunho||null;
  c.busy=true;perfilEl('perfil-salvar').disabled=true;perfilEl('perfil-status').textContent='Salvando...';
  try{const {error}=await c.client.from('perfis').upsert({id:c.uid,...d,atualizado_em:new Date().toISOString()},{onConflict:'id'});if(c!==perfilCtx)return;if(error)throw error;perfilAplicar(d);perfilEl('perfil-status').textContent='Perfil salvo na nuvem.';}
  catch(e){if(c===perfilCtx)perfilEl('perfil-status').textContent='Não foi possível salvar. Tente novamente.';}
  finally{if(c===perfilCtx){c.busy=false;perfilEl('perfil-salvar').disabled=false;}}
 });
+
+function validarLogo(v){return typeof v==='string'&&v.length<=500000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v)?v:'';}
+function perfilMostrarLogo(){const img=perfilEl('perfil-logo-preview');img.hidden=!perfilLogoRascunho;if(perfilLogoRascunho)img.src=perfilLogoRascunho;else img.removeAttribute('src');}
+perfilEl('perfil-logo').addEventListener('change',async e=>{
+ const c=perfilCtx,f=e.target.files[0];if(!c||!c.ready||c.busy||!f)return;
+ if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>10000000){alert('Escolha uma imagem PNG, JPEG ou WebP de até 10 MB.');e.target.value='';return;}
+ c.busy=true;perfilEl('perfil-salvar').disabled=true;const url=URL.createObjectURL(f);
+ try{const img=new Image();img.src=url;await img.decode();if(c!==perfilCtx)return;const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const g=canvas.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,512,512);const s=Math.min(512/img.width,512/img.height);const w=img.width*s,h=img.height*s;g.drawImage(img,(512-w)/2,(512-h)/2,w,h);const v=validarLogo(canvas.toDataURL('image/jpeg',0.85));if(!v)throw Error('Imagem inválida');perfilLogoRascunho=v;perfilMostrarLogo();perfilEl('perfil-status').textContent='Imagem pronta. Salve o perfil para confirmar.';}
+ catch(err){if(c===perfilCtx)alert('Não foi possível processar a imagem.');}
+ finally{URL.revokeObjectURL(url);if(c===perfilCtx){c.busy=false;perfilEl('perfil-salvar').disabled=false;}}
+});
+perfilEl('perfil-logo-remover').onclick=()=>{if(!perfilCtx?.ready||perfilCtx.busy)return;perfilLogoRascunho='';perfilEl('perfil-logo').value='';perfilMostrarLogo();perfilEl('perfil-status').textContent='Salve o perfil para confirmar a remoção.';};
