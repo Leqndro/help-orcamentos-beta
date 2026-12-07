@@ -41,7 +41,7 @@ function gerarPDFMedidasDryWall(){
  }catch(e){alert('Erro ao gerar PDF: '+e.message);}
 }
 function gerarPDFMateriaisDrywall(){
- try{const blocos=calcularMateriaisDrywall();if(!blocos.length){alert('Adicione itens de Parede de dry wall ou Forro.');return;}const d=documentoGesso('LISTA DE MATERIAIS');for(const bloco of blocos){d.section(bloco.titulo.toUpperCase()+' ('+d.num(bloco.area)+' m²)');for(const item of bloco.itens)d.row(item.nome,d.num(item.quantidade)+' '+item.unidade);}d.paragraph('Estimativa de materiais — confirme as quantidades e especificações com seu fornecedor.');d.finish('materiais-drywall.pdf','Materiais Gesso');}catch(e){alert('Erro ao gerar PDF: '+e.message);}
+ try{const blocos=calcularMateriaisDrywall();if(!blocos.length){alert('Adicione itens de Parede de dry wall ou Forro.');return;}const d=documentoGesso('LISTA DE MATERIAIS');for(const bloco of blocos){d.section(bloco.titulo.toUpperCase()+' ('+d.num(bloco.area)+' m²)');for(const item of bloco.itens)d.row(item.nome,item.quantidade==null?'':d.num(item.quantidade)+' '+item.unidade);if(bloco.titulo==='Forro de dry wall'){d.section('CRITÉRIOS DE INSTALAÇÃO');d.paragraph('Perfis F530 e pendurais: espaçamento máximo adotado de 60 cm. Tabicas em todo o perímetro. Placas, perfis e tabicas: margem de 5%. Quantidades estimadas com reaproveitamento de recortes; conferir emendas e paginação na obra.');}}d.paragraph('Estimativa de materiais — confirme as quantidades e especificações com seu fornecedor.');d.finish('materiais-drywall.pdf','Materiais Gesso');}catch(e){alert('Erro ao gerar PDF: '+e.message);}
 }
   function gerarPDFMateriais() {
     const valores = Array.from(document.querySelectorAll('.material-input'))
