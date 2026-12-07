@@ -238,25 +238,6 @@
     </footer>
   </section>
 
-  <!-- ===== TELA 3C: LISTA DE MATERIAIS (PINTURA) ===== -->
-  <section class="tela" id="tela-materiais">
-    <header>
-      <button class="voltar" onclick="irPara('tela-itens')">‹</button>
-      <div class="titulos">
-        <p class="eyebrow">MATERIAIS</p>
-        <h1>Lista de materiais</h1>
-        <p class="sub">Digite os materiais necessários</p>
-      </div>
-    </header>
-    <main id="materiais-campos"></main>
-    <main style="flex:0; padding-top:0;">
-      <button class="btn btn-secundario btn-bloco" onclick="adicionarCamposMateriais(5)">+ Adicionar mais campos</button>
-    </main>
-    <footer>
-      <button class="btn btn-primario btn-bloco" onclick="gerarPDFMateriais()">📄 Finalizar e gerar PDF</button>
-    </footer>
-  </section>
-
   <!-- ===== TELA 4: RELATÓRIO FINAL ===== -->
   <section class="tela" id="tela-relatorio">
     <header>
@@ -276,7 +257,6 @@
     </main>
     <footer style="display:flex; flex-direction:column; gap:10px;">
       <button class="btn btn-primario btn-bloco" onclick="salvarOrcamentoAtual()">💾 Salvar orçamento</button>
-      <button class="btn btn-secundario btn-bloco" id="btn-pdf-drywall" style="display:none;" onclick="gerarPDFMateriaisDrywall()">🧱 PDF de materiais (Gesso)</button>
       <button class="btn btn-secundario btn-bloco" onclick="irPara('tela-splash')">Início</button>
     </footer>
   </section>
@@ -364,13 +344,13 @@
 <script src="dados-categorias.js"></script>
 <script src="dados-eletrica.js"></script>
 <script src="dados-hidraulica.js"></script>
-<script src="dados-drywall.js?v=4.1"></script>
-<script src="dados-pintura.js"></script>
+<script src="dados-drywall.js?v=4.2"></script>
+<script src="dados-pintura.js?v=4.1"></script>
 <script src="dados-alvenaria.js"></script>
 <script src="dados-ar-condicionado.js"></script>
 <script src="logo-data.js"></script>
-<script src="pdf.js?v=4.15"></script>
-<script src="app.js?v=4.12"></script>
+<script src="pdf.js?v=4.16"></script>
+<script src="app.js?v=4.13"></script>
 <script src="pro.js?v=4.2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="cloud.js?v=4.2"></script>
