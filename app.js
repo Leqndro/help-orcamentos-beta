@@ -804,8 +804,8 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     document.getElementById('relatorio-total').textContent =
       'R$ ' + total.toFixed(2).replace('.', ',');
 
-    preencherCondicoes();
     irPara('tela-relatorio');
+    preencherCondicoes();
   }
 
   /* ---------- ORÇAMENTOS SALVOS ---------- */
@@ -1108,6 +1108,6 @@ perfilEl('perfil-logo').addEventListener('change',async e=>{
 perfilEl('perfil-logo-remover').onclick=()=>{if(!perfilCtx?.ready||perfilCtx.busy)return;perfilLogoRascunho='';perfilEl('perfil-logo').value='';perfilMostrarLogo();perfilEl('perfil-status').textContent='Salve o perfil para confirmar a remoção.';};
 
 function condicoesValidas(c){return !!c&&['Sim','Não','Parcial'].includes(c.materiais)&&Number.isInteger(Number(c.validade))&&Number(c.validade)>=1&&Number(c.validade)<=365&&typeof c.pagamento==='string'&&!!c.pagamento.trim()&&c.pagamento.length<=240;}
-function preencherCondicoes(){document.getElementById('cond-materiais').value=condicoesComerciais.materiais||'';document.getElementById('cond-validade').value=condicoesComerciais.validade||'';document.getElementById('cond-pagamento').value=condicoesComerciais.pagamento||'';}
+function preencherCondicoes(){for(const [id,k] of [['cond-materiais','materiais'],['cond-validade','validade'],['cond-pagamento','pagamento']]){const el=document.getElementById(id);if(el)el.value=condicoesComerciais[k]||'';}}
 function lerCondicoes(){const c={materiais:document.getElementById('cond-materiais').value,validade:Number(document.getElementById('cond-validade').value),pagamento:document.getElementById('cond-pagamento').value.trim()};if(!condicoesValidas(c)){alert('Informe o fornecimento de materiais, a validade (1 a 365 dias) e a forma de pagamento.');return false;}condicoesComerciais=c;return true;}
-for(const id of ['cond-materiais','cond-validade','cond-pagamento'])document.getElementById(id).addEventListener('input',()=>{condicoesComerciais={materiais:document.getElementById('cond-materiais').value,validade:document.getElementById('cond-validade').value,pagamento:document.getElementById('cond-pagamento').value};});
+for(const id of ['cond-materiais','cond-validade','cond-pagamento'])document.getElementById(id)?.addEventListener('input',()=>{condicoesComerciais={materiais:document.getElementById('cond-materiais').value,validade:document.getElementById('cond-validade').value,pagamento:document.getElementById('cond-pagamento').value};});
