@@ -513,7 +513,7 @@
       heading('DECLARAÇÃO DE RECEBIMENTO');
       paragraph('Recebi de '+pagador+' a quantia de '+money+' ('+numeroPorExtenso(valor)+'), referente a '+referente+'.',11,navy);y+=4;
       field('Forma de pagamento',formaPagamento);field('Local e data',(cidade?cidade+', ':'')+dataFormatada);y+=10;
-      ensure(36);y+=12;doc.setDrawColor(...navy);doc.line(55,y,155,y);y+=6;font(10,true);doc.text('Assinatura do recebedor',105,y,{align:'center'});y+=5;paragraph(empresaNome||meuNome||'');
+
       const pages=doc.internal.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.setDrawColor(...gold);doc.line(L,280,R,280);font(8,false,gray);doc.text('Help Orçamentos',L,286);doc.text('Página '+p+' de '+pages,R,286,{align:'right'});}
       const nomeArquivo = `recibo-${pagador.replace(/\s+/g, '-').toLowerCase()}.pdf`;
       const blob = doc.output('blob');
