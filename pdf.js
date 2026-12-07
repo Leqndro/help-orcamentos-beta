@@ -33,13 +33,6 @@
  header();section('PRESTADOR');for(const [k,v] of [['Empresa',empresaNome],['Profissional',meuNome],['CPF/CNPJ',empresaCnpj],['Telefone',meuTelefone],['E-mail',perfilEmail],['Endereço',perfilEndereco]])if(v)paragraph(k+': '+v);y+=4;section('CLIENTE');for(const [k,v] of [['Nome',dadosCliente.nome],['Empresa',dadosCliente.empresa],['Telefone',dadosCliente.telefone],['Endereço',dadosCliente.endereco]])if(v)paragraph(k+': '+v);y+=5;
  return {num,money,section,row,paragraph,finish};
 }
-function gerarPDFMedidasDryWall(){
- const itens=orcamentoAtual.filter(it=>it.categoria==='Gesso'&&it._drywallRegistroId);if(!itens.length){alert('Adicione medidas de Gesso ao orçamento.');return;}
- try{const d=documentoGesso('MEDIDAS DE GESSO');const totais=new Map();let valor=0;
- for(const nome of new Set(itens.map(it=>it.nome))){d.section(nome.toUpperCase());const grupo=itens.filter(it=>it.nome===nome);for(const it of grupo){d.row(it.comodo||'Sem cômodo',d.num(it.quantidade)+' '+it.unidade,true);d.paragraph('Largura: '+d.num(it.largura)+' m | '+(nome==='Parede de dry wall'?'Altura: '+d.num(it.altura):'Comprimento: '+d.num(it.comprimento))+' m');totais.set(it.unidade,(totais.get(it.unidade)||0)+Number(it.quantidade));valor+=Number(it.total);}for(const u of new Set(grupo.map(i=>i.unidade)))d.row('Subtotal de metragem',d.num(grupo.filter(i=>i.unidade===u).reduce((a,i)=>a+Number(i.quantidade),0))+' '+u,true);d.row('Subtotal em reais',d.money(grupo.reduce((a,i)=>a+Number(i.total),0)),true);}
- d.section('TOTAIS');for(const [u,q] of totais)d.row('Metragem total',d.num(q)+' '+u,true);d.row('Valor total',d.money(valor),true);d.finish('medidas.pdf','Medidas Gesso');
- }catch(e){alert('Erro ao gerar PDF: '+e.message);}
-}
 function gerarPDFMateriaisDrywall(){
  try{const blocos=calcularMateriaisDrywall();if(!blocos.length){alert('Adicione itens de Parede de dry wall ou Forro.');return;}const d=documentoGesso('LISTA DE MATERIAIS');for(const bloco of blocos){d.section(bloco.titulo.toUpperCase()+' ('+d.num(bloco.area)+' m²)');for(const item of bloco.itens)d.row(item.nome,item.quantidade==null?'':d.num(item.quantidade)+' '+item.unidade);if(bloco.titulo==='Forro de dry wall'){d.section('CRITÉRIOS DE INSTALAÇÃO');d.paragraph('Perfis F530 e pendurais: espaçamento máximo adotado de 60 cm. Tabicas em todo o perímetro. Placas, perfis e tabicas: margem de 5%. Quantidades estimadas com reaproveitamento de recortes; conferir emendas e paginação na obra.');}}d.paragraph('Estimativa de materiais — confirme as quantidades e especificações com seu fornecedor.');d.finish('materiais-drywall.pdf','Materiais Gesso');}catch(e){alert('Erro ao gerar PDF: '+e.message);}
 }
