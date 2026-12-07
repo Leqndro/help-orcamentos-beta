@@ -616,241 +616,52 @@
   }
 
   function gerarEEnviarPDF() {
-    if (orcamentoAtual.length === 0) {
-      alert('Adicione ao menos um item antes de gerar o PDF.');
-      return;
-    }
-    try {
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        alert('Não foi possível carregar a biblioteca de PDF. Verifique sua conexão com a internet e tente novamente.');
-        return;
-      }
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const pageHeight = doc.internal.pageSize.getHeight();
-      const margemEsq = 14;
-      const margemDir = pageWidth - 14;
-      const centro = pageWidth / 2;
-
-      const CONCRETO = [43, 47, 51];
-      const AMARELO = [245, 166, 35];
-      const AMARELO_ESCURO = [180, 118, 14];
-      const CINZA_CLARO = [244, 244, 244];
-      const CINZA_TEXTO = [110, 110, 110];
-      const PRETO = [25, 25, 25];
-
-      function novaPaginaSeNecessario(yAtual, limite) {
-        if (yAtual > limite) {
-          doc.addPage();
-          return 20;
-        }
-        return yAtual;
-      }
-
-      // ---------- CABEÇALHO (logo) ----------
-      const headerH = 58;
-      doc.setFillColor(0, 0, 0);
-      doc.rect(0, 0, pageWidth, headerH, 'F');
-      doc.setFillColor(...AMARELO);
-      doc.rect(0, headerH, pageWidth, 1.5, 'F');
-      const logoSize = 46;
-      doc.addImage(validarLogo(perfilLogo) || LOGO_BASE64, validarLogo(perfilLogo) ? 'JPEG' : 'PNG', centro - logoSize/2, (headerH-logoSize)/2, logoSize, logoSize);
-
-      let y = headerH + 14;
-
-      // Data de emissão + título do documento
-      doc.setFontSize(9);
-      doc.setTextColor(...CINZA_TEXTO);
-      doc.text('ORÇAMENTO DE SERVIÇOS', margemEsq, y);
-      const hoje = new Date();
-      const dataEmissao = String(hoje.getDate()).padStart(2, '0') + '/' +
-        String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
-      doc.text('Emitido em: ' + dataEmissao, margemDir, y, { align: 'right' });
-      doc.setTextColor(...PRETO);
-
-      // Espaço de 3 linhas antes dos dados do cliente
-      y += 18;
-
-      // ---------- CAIXA DE DADOS DO CLIENTE ----------
-      if (dadosCliente.nome || dadosCliente.empresa || dadosCliente.telefone || dadosCliente.endereco || dadosCliente.obs) {
-        const linhasCliente = [];
-        if (dadosCliente.nome) linhasCliente.push(['Cliente', dadosCliente.nome]);
-        if (dadosCliente.empresa) linhasCliente.push(['Empresa', dadosCliente.empresa]);
-        if (dadosCliente.telefone) linhasCliente.push(['Telefone', dadosCliente.telefone]);
-        if (dadosCliente.endereco) linhasCliente.push(['Endereço', dadosCliente.endereco]);
-        if (dadosCliente.obs) linhasCliente.push(['Obs.', dadosCliente.obs]);
-
-        const alturaBox = 8 + linhasCliente.length * 6;
-        doc.setFillColor(...CINZA_CLARO);
-        doc.roundedRect(margemEsq, y, margemDir - margemEsq, alturaBox, 2, 2, 'F');
-
-        let yCliente = y + 7;
-        doc.setFontSize(10);
-        linhasCliente.forEach(([label, valor]) => {
-          doc.setFont(undefined, 'bold');
-          doc.setTextColor(...PRETO);
-          doc.text(label + ':', margemEsq + 5, yCliente);
-          doc.setFont(undefined, 'normal');
-          doc.setTextColor(60, 60, 60);
-          doc.text(String(valor), margemEsq + 32, yCliente);
-          yCliente += 6;
-        });
-        y += alturaBox;
-      }
-
-      // Espaço de 2 linhas antes dos dados do orçamento
-      y += 12;
-
-      // ---------- ITENS POR CATEGORIA ----------
-      let total = 0;
-      const categoriasEnvolvidas = [...new Set(orcamentoAtual.map(it => it.categoria))];
-
-      categoriasEnvolvidas.forEach(cat => {
-        y = novaPaginaSeNecessario(y, 260);
-
-        doc.setFillColor(...AMARELO);
-        doc.rect(margemEsq, y, margemDir - margemEsq, 7, 'F');
-        doc.setFontSize(10);
-        doc.setFont(undefined, 'bold');
-        doc.setTextColor(...CONCRETO);
-        doc.text(cat.toUpperCase(), margemEsq + 3, y + 5);
-        doc.setFont(undefined, 'normal');
-        doc.setTextColor(...PRETO);
-        y += 11;
-
-        let zebra = false;
-        const itensCategoria = orcamentoAtual.filter(it => it.categoria === cat);
-
-        const gruposOrdenados = [];
-        const indiceGrupo = {};
-        itensCategoria.forEach(it => {
-          if (!(it.nome in indiceGrupo)) {
-            indiceGrupo[it.nome] = gruposOrdenados.length;
-            gruposOrdenados.push({ nome: it.nome, itens: [] });
-          }
-          gruposOrdenados[indiceGrupo[it.nome]].itens.push(it);
-        });
-
-        gruposOrdenados.forEach(grupo => {
-          grupo.itens.forEach(it => {
-            y = novaPaginaSeNecessario(y, 270);
-            total += it.total;
-
-            if (zebra) {
-              doc.setFillColor(...CINZA_CLARO);
-              doc.rect(margemEsq, y - 4.5, margemDir - margemEsq, 7, 'F');
-            }
-            zebra = !zebra;
-
-            const unidadeTxt = it.unidade === 'm' ? 'metros' : (it.unidade === 'm²' ? 'm²' : 'unidades');
-            const detalhe = it.unidade === '' ? '' : `${it.quantidade.toFixed(2)} ${unidadeTxt}`;
-
-            doc.setFontSize(10);
-            doc.text(nomeExibicao(it), margemEsq + 2, y, { maxWidth: (centro - margemEsq) - 6 });
-
-            if (detalhe) {
-              doc.setFontSize(9);
-              doc.setTextColor(...CINZA_TEXTO);
-              doc.text(detalhe, centro, y, { align: 'center' });
-              doc.setTextColor(...PRETO);
-              doc.setFontSize(10);
-            }
-
-            doc.setFont(undefined, 'bold');
-            doc.text(`R$ ${it.total.toFixed(2)}`, margemDir - 2, y, { align: 'right' });
-            doc.setFont(undefined, 'normal');
-            y += 7;
-          });
-
-          // Subtotal automático logo após o grupo, quando o mesmo item aparece mais de uma vez
-          if (grupo.itens.length >= 2) {
-            y = novaPaginaSeNecessario(y, 270);
-            const somaQtd = grupo.itens.reduce((s, i) => s + i.quantidade, 0);
-            const somaTotal = grupo.itens.reduce((s, i) => s + i.total, 0);
-            const unidadeTxt = grupo.itens[0].unidade === 'm' ? 'metros' : (grupo.itens[0].unidade === 'm²' ? 'm²' : (grupo.itens[0].unidade === '' ? '' : 'unidades'));
-
-            doc.setDrawColor(200, 200, 200);
-            doc.line(margemEsq, y - 4, margemDir, y - 4);
-
-            doc.setFont(undefined, 'bold');
-            doc.setFontSize(10);
-            doc.text(`Total ${grupo.nome}`, margemEsq + 2, y);
-            if (unidadeTxt) {
-              doc.setFontSize(9);
-              doc.setTextColor(...CINZA_TEXTO);
-              doc.text(`${somaQtd.toFixed(2)} ${unidadeTxt}`, centro, y, { align: 'center' });
-              doc.setTextColor(...PRETO);
-            }
-            doc.setFontSize(10);
-            doc.text(`R$ ${somaTotal.toFixed(2)}`, margemDir - 2, y, { align: 'right' });
-            doc.setFont(undefined, 'normal');
-            y += 7;
-          }
-        });
-
-        y += 3;
-      });
-
-      // ---------- TOTAL ----------
-      y = novaPaginaSeNecessario(y, 255);
-      y += 3;
-      doc.setFillColor(...CONCRETO);
-      doc.roundedRect(margemEsq, y, margemDir - margemEsq, 12, 2, 2, 'F');
-      doc.setFontSize(12);
-      doc.setFont(undefined, 'bold');
-      doc.setTextColor(...AMARELO);
-      doc.text('TOTAL', margemEsq + 5, y + 8);
-      doc.setTextColor(255, 255, 255);
-      doc.text(`R$ ${total.toFixed(2)}`, margemDir - 5, y + 8, { align: 'right' });
-      doc.setFont(undefined, 'normal');
-      doc.setTextColor(...PRETO);
-
-      // ---------- RODAPÉ (todas as páginas) ----------
-      const totalPaginas = doc.internal.getNumberOfPages();
-      for (let p = 1; p <= totalPaginas; p++) {
-        doc.setPage(p);
-        doc.setDrawColor(210, 210, 210);
-        doc.line(margemEsq, pageHeight - 22, margemDir, pageHeight - 22);
-
-        doc.setFontSize(8);
-        doc.setTextColor(...CINZA_TEXTO);
-        doc.text('Página ' + p + ' de ' + totalPaginas, margemEsq, pageHeight - 15);
-
-        if (p === totalPaginas && (meuNome || meuTelefone || empresaNome || empresaCnpj)) {
-          const linhasRodape = [];
-          if (empresaNome) linhasRodape.push({ texto: 'Empresa: ' + empresaNome, tamanho: 9, cor: PRETO });
-          if (empresaCnpj) linhasRodape.push({ texto: 'CNPJ: ' + empresaCnpj, tamanho: 8, cor: CINZA_TEXTO });
-          if (meuNome) linhasRodape.push({ texto: 'Enviado por: ' + meuNome, tamanho: 9, cor: PRETO });
-          if (meuTelefone) linhasRodape.push({ texto: meuTelefone, tamanho: 8, cor: CINZA_TEXTO });
-          let yRodape = pageHeight - 16 - (linhasRodape.length - 1) * 5;
-          linhasRodape.forEach(linha => {
-            doc.setFontSize(linha.tamanho);
-            doc.setTextColor(...linha.cor);
-            doc.text(linha.texto, margemDir, yRodape, { align: 'right' });
-            yRodape += 5;
-          });
-        }
-      }
-
-      const nomeArquivo = `orcamento-${(dadosCliente.nome || 'cliente').replace(/\s+/g, '-').toLowerCase()}.pdf`;
-      adicionarMarcaDagua(doc);
-      const blob = doc.output('blob');
-      const arquivo = new File([blob], nomeArquivo, { type: 'application/pdf' });
-
-      if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
-        navigator.share({
-          files: [arquivo],
-          title: 'Orçamento - Help Orçamentos',
-          text: 'Segue o orçamento em anexo.',
-        }).catch(() => doc.save(nomeArquivo));
-      } else {
-        doc.save(nomeArquivo);
-        alert('Seu navegador não suporta compartilhamento direto. O PDF foi baixado — envie manualmente pelo WhatsApp.');
-      }
-    } catch (erro) {
-      console.error(erro);
-      alert('Ocorreu um erro ao gerar o PDF: ' + erro.message);
-    }
-  }
-
+ if(!orcamentoAtual.length){alert('Adicione ao menos um item antes de gerar o PDF.');return;}
+ try{
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+ const W=210,H=297,L=14,R=196,navy=[17,32,53],gold=[223,165,52],gray=[80,94,110],light=[241,245,249];
+ const money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}).replace(/\u00a0/g,' ');
+ const qty=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
+ const str=v=>String(v??'').trim();
+ const date=new Date().toLocaleDateString('pt-BR');
+ const font=(size=10,bold=false,color=navy)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(...color);};
+ const wrap=(v,w)=>doc.splitTextToSize(str(v),w);
+ const line=(v,x,y,opts={})=>doc.text(str(v),x,y,opts);
+ const docId=v=>{const d=str(v).replace(/\D/g,'');return d.length===11?d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):d.length===14?d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):str(v);};
+ const phone=v=>{const d=str(v).replace(/\D/g,'');return d.length===11?d.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3'):d.length===10?d.replace(/(\d{2})(\d{4})(\d{4})/,'($1) $2-$3'):str(v);};
+ let y=0;
+ function header(first){
+ doc.setFillColor(...navy);doc.rect(0,0,W,first?37:24,'F');doc.setFillColor(...gold);doc.rect(0,first?37:24,W,1.2,'F');
+ const size=first?27:16;doc.addImage(validarLogo(perfilLogo)||LOGO_BASE64,validarLogo(perfilLogo)?'JPEG':'PNG',L,5,size,size);
+ font(first?17:12,true,[255,255,255]);line('ORÇAMENTO DE SERVIÇOS',L+size+5,first?15:12);
+ font(9,false,[230,235,240]);line('Emissão: '+date,L+size+5,first?23:18);
+ y=first?45:32;
+ }
+ function ensure(h){if(y+h>274){doc.addPage();header(false);}}
+ function block(title,entries){
+ ensure(12);font(10,true);line(title,L,y);y+=6;
+ for(const [k,v] of entries){if(!str(v))continue;font(9,false,gray);const lines=wrap(k+': '+v,178);for(const t of lines){ensure(5);line(t,L+2,y);y+=4.6;}}
+ y+=4;
+ }
+ function tableHead(cat){ensure(16);doc.setFillColor(...navy);doc.rect(L,y,R-L,8,'F');font(9,true,[255,255,255]);line(str(cat).toUpperCase().slice(0,48),L+3,y+5.5);line('QTD.',140,y+5.5,{align:'right'});line('VALOR',R-3,y+5.5,{align:'right'});y+=8;}
+ function row(desc,amount,value,cat,bold=false){
+ font(9,bold);const lines=wrap(desc,101);let offset=0;
+ while(offset<lines.length){if(y+9>274){doc.addPage();header(false);tableHead(cat+' (continuação)');}const count=Math.min(lines.length-offset,Math.max(1,Math.floor((274-y-4)/4.5)));const h=Math.max(9,count*4.5+4);doc.setFillColor(...light);if(bold)doc.rect(L,y,R-L,h,'F');font(9,bold);doc.text(lines.slice(offset,offset+count),L+3,y+5);if(offset===0){line(amount,140,y+5,{align:'right'});line(money(value),R-3,y+5,{align:'right'});}doc.setDrawColor(225,230,236);doc.line(L,y+h,R,y+h);y+=h;offset+=count;}
+ }
+ header(true);
+ block('PRESTADOR DE SERVIÇOS',[['Empresa',empresaNome],['Profissional',meuNome],['CPF/CNPJ',docId(empresaCnpj)],['Telefone',phone(meuTelefone)],['E-mail',perfilEmail],['Endereço',perfilEndereco]]);
+ block('CLIENTE',[['Nome',dadosCliente.nome],['Empresa',dadosCliente.empresa],['Telefone',phone(dadosCliente.telefone)],['Endereço',dadosCliente.endereco],['Observações',dadosCliente.obs]]);
+ let total=0;
+ for(const cat of new Set(orcamentoAtual.map(it=>it.categoria))){
+ tableHead(cat);const groups=new Map();for(const it of orcamentoAtual.filter(i=>i.categoria===cat)){if(!groups.has(it.nome))groups.set(it.nome,[]);groups.get(it.nome).push(it);}
+ for(const [name,items] of groups){for(const it of items){total+=Number(it.total);row(nomeExibicao(it),it.unidade?qty(it.quantidade)+' '+it.unidade:'',it.total,cat);}
+ if(items.length>1){const same=items.every(i=>i.unidade===items[0].unidade);row('Subtotal - '+name,same&&items[0].unidade?qty(items.reduce((a,i)=>a+Number(i.quantidade),0))+' '+items[0].unidade:'',items.reduce((a,i)=>a+Number(i.total),0),cat,true);}}
+ y+=5;
+ }
+ ensure(20);doc.setFillColor(...navy);doc.roundedRect(L,y,R-L,15,2,2,'F');font(11,true,[255,255,255]);line('TOTAL DO ORÇAMENTO',L+5,y+9.5);font(14,true,[255,255,255]);line(money(total),R-5,y+9.5,{align:'right'});
+ const pages=doc.internal.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.setDrawColor(...gold);doc.line(L,280,R,280);font(8,false,gray);line('Help Orçamentos',L,286);line('Página '+p+' de '+pages,R,286,{align:'right'});}
+ const filename='orcamento-'+(str(dadosCliente.nome)||'cliente').replace(/\s+/g,'-').toLowerCase()+'.pdf';
+ const file=new File([doc.output('blob')],filename,{type:'application/pdf'});
+ if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'Orçamento',text:'Segue o orçamento em anexo.'}).catch(()=>doc.save(filename));else doc.save(filename);
+ }catch(e){console.error(e);alert('Ocorreu um erro ao gerar o PDF: '+e.message);}
+}
