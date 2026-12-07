@@ -13,6 +13,7 @@
   const client=window.supabase.createClient('https://lgfakenndkqzxvsgwarh.supabase.co','sb_publishable_yow82eZiDm2UCDR8SdUNZA_A4A9lPAN');
   let recuperando=false, ocupado=false;
   function mostrar(session) {
+    if(typeof osSession==='function')osSession(client,session&&!recuperando?session.user.id:null);
     if(typeof clientesSession==='function')clientesSession(client,session&&!recuperando?session.user.id:null);
     if (typeof trocarContaPro === 'function') trocarContaPro(session && !recuperando ? session.user.id : null);
     if(typeof perfilSession==='function')perfilSession(client,session&&!recuperando?session.user.id:null);
