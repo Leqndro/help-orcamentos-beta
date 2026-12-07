@@ -788,7 +788,6 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
 
     const materiaisDrywall = orcamentoAtual.some(it=>it.categoria==='Gesso') ? calcularMateriaisDrywall() : [];
     document.getElementById('btn-pdf-drywall').style.display = materiaisDrywall.length > 0 ? 'block' : 'none';
-    document.getElementById('btn-pdf-medidas-drywall').style.display = orcamentoAtual.some(it => it.categoria === 'Gesso') ? 'block' : 'none';
     materiaisDrywall.forEach(bloco => {
       const box = document.createElement('div');
       box.className = 'resumo-box';
