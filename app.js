@@ -921,6 +921,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     orcamentoSelecionadoId = id;
     document.getElementById('detalhe-status').textContent=rotuloStatus(statusEfetivo(orc));
     document.getElementById('alterar-status').value=statusBase(orc);
+    atualizarBotaoStatus(false);
 
     document.getElementById('detalhe-titulo').textContent = orc.dadosCliente?.nome || 'Cliente não informado';
     document.getElementById('detalhe-data').textContent =
@@ -1017,13 +1018,23 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     return Date.now()>=data.getTime()?'vencido':s;
   }
   function rotuloStatus(s){return ({pendente:'Pendente',enviado:'Enviado',aprovado:'Aprovado',recusado:'Recusado',executado:'Executado',vencido:'Vencido'})[s]||'Pendente';}
+  function atualizarBotaoStatus(salvo=false){
+    const b=document.getElementById('btn-salvar-status'),o=orcamentosSalvos.find(x=>x.id===orcamentoSelecionadoId);
+    const mudou=!!o&&document.getElementById('alterar-status').value!==statusBase(o);
+    b.disabled=!mudou;
+    b.textContent=salvo?'✓ Status salvo':mudou?'Salvar status':'Status atualizado';
+    b.style.background=salvo?'#18794e':mudou?'#dfa534':'transparent';
+    b.style.color=salvo?'#fff':mudou?'#112035':'var(--texto-suave)';
+    b.style.borderColor=salvo?'#18794e':mudou?'#dfa534':'var(--linha)';
+    b.style.opacity='1';
+  }
   function salvarStatusOrcamento(){
     const o=orcamentosSalvos.find(x=>x.id===orcamentoSelecionadoId);
     const s=document.getElementById('alterar-status').value;
     if(!o||!['pendente','enviado','aprovado','recusado','executado'].includes(s))return;
     if(statusBase(o)===s)return;
     o.status=s;o.dataStatus=new Date().toISOString();o.dataAtualizacao=o.dataStatus;
-    persistirOrcamentosSalvos();renderizarListaOrcamentosSalvos();abrirDetalheOrcamentoSalvo(o.id);
+    persistirOrcamentosSalvos();renderizarListaOrcamentosSalvos();abrirDetalheOrcamentoSalvo(o.id);atualizarBotaoStatus(true);
   }
 
   /* ---------- INICIALIZAÇÃO ---------- */
