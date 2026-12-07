@@ -35,12 +35,21 @@
     if(e.code==='over_email_send_rate_limit') return 'Aguarde antes de solicitar outro e-mail.';
     return 'Não foi possível concluir a operação. Verifique a conexão ou solicite um novo link de recuperação.';
   }
-  async function executar(acao) {
+  const feedbackOriginal=new WeakMap();
+  function feedback(b,estado,rotulo){
+    if(!b)return;
+    if(!feedbackOriginal.has(b))feedbackOriginal.set(b,{texto:b.textContent,estilo:b.getAttribute('style')});
+    const original=feedbackOriginal.get(b);
+    if(estado==='normal'){b.textContent=original.texto;if(original.estilo===null)b.removeAttribute('style');else b.setAttribute('style',original.estilo);return;}
+    b.textContent=rotulo;b.style.setProperty('background',estado==='ok'?'#15803d':estado==='erro'?'#b91c1c':'#dfa534','important');b.style.setProperty('color',estado==='processando'?'#111f35':'#fff','important');
+  }
+  email.addEventListener('input',()=>{if(!ocupado)feedback(reset,'normal');});
+  async function executar(acao,botao=null,ok='Concluído') {
     if(ocupado)return;
     ocupado=true;
     const botoes=[...form.querySelectorAll('button'),...recovery.querySelectorAll('button'),sair];
-    botoes.forEach(b=>b.disabled=true);
-    try{await acao();}catch(e){status.textContent=mensagem(e);}
+    botoes.forEach(b=>b.disabled=true);feedback(botao,'processando','Aguarde...');
+    try{await acao();feedback(botao,'ok',ok);}catch(e){status.textContent=mensagem(e);feedback(botao,'erro','Tentar novamente');}
     finally{senha.value='';nova.value='';repetir.value='';ocupado=false;botoes.forEach(b=>b.disabled=false);}
   }
   form.addEventListener('submit',e=>{
@@ -61,17 +70,18 @@
     });
   });
   reset.addEventListener('click',()=>{
-    if(!email.reportValidity())return;
+    if(!email.reportValidity()){feedback(reset,'erro','Informe o e-mail');return;}
     executar(async()=>{
       const {error}=await client.auth.resetPasswordForEmail(email.value.trim(),{redirectTo});
       if(error)throw error;
       status.textContent='Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha. Confira também o spam.';
-    });
+    },reset,'Solicitação enviada ✓');
   });
   recovery.addEventListener('submit',e=>{
     e.preventDefault();
     if(!recuperando)return;
-    if(nova.value!==repetir.value){status.textContent='As senhas não coincidem.';return;}
+    const botao=recovery.querySelector('button[type=submit]');
+    if(nova.value!==repetir.value){status.textContent='As senhas não coincidem.';feedback(botao,'erro','Senhas diferentes — tentar novamente');return;}
     executar(async()=>{
       const {error}=await client.auth.updateUser({password:nova.value});
       if(error)throw error;
@@ -79,7 +89,7 @@
       recuperando=false;
       if(logoutError){const {data}=await client.auth.getSession();mostrar(data.session);status.textContent='Senha alterada. Saia da conta e entre novamente.';return;}
       mostrar(null);status.textContent='Senha alterada com sucesso. Entre com sua nova senha.';
-    });
+    },botao,'Senha alterada ✓');
   });
   sair.addEventListener('click',()=>executar(async()=>{
     const {error}=await client.auth.signOut();if(error)throw error;mostrar(null);
