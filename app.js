@@ -275,7 +275,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
     }
 
     const labelValor = it.valorFixo ? 'Novo valor total (R$):' : 'Novo valor unitário (R$):';
-    const rv = prompt(labelValor, it.maoDeObraUnit.toFixed(2));
+    const rv = prompt(labelValor, Number(it.maoDeObraUnit || 0).toFixed(2));
     if (rv === null) return;
     const novoValor = parseFloat(rv.replace(',', '.'));
     if (isNaN(novoValor) || novoValor < 0) { alert('Valor inválido.'); return; }
@@ -695,6 +695,9 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
 
   /* ---------- TELA 4: RELATÓRIO ---------- */
   function finalizarOrcamento() {
+    try { finalizarOrcamentoInterno(); } catch(e) { console.error(e); alert('Erro ao finalizar: '+e.message); }
+  }
+  function finalizarOrcamentoInterno() {
     if (orcamentoAtual.length === 0) {
       alert('Adicione ao menos um item antes de finalizar.');
       return;
@@ -783,7 +786,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
       });
     });
 
-    const materiaisDrywall = calcularMateriaisDrywall();
+    const materiaisDrywall = orcamentoAtual.some(it=>it.categoria==='Gesso') ? calcularMateriaisDrywall() : [];
     document.getElementById('btn-pdf-drywall').style.display = materiaisDrywall.length > 0 ? 'block' : 'none';
     document.getElementById('btn-pdf-medidas-drywall').style.display = orcamentoAtual.some(it => it.categoria === 'Gesso') ? 'block' : 'none';
     materiaisDrywall.forEach(bloco => {
