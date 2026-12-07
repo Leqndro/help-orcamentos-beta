@@ -15,6 +15,7 @@
   function mostrar(session) {
     if(typeof clientesSession==='function')clientesSession(client,session&&!recuperando?session.user.id:null);
     if (typeof trocarContaPro === 'function') trocarContaPro(session && !recuperando ? session.user.id : null);
+    if(typeof perfilSession==='function')perfilSession(client,session&&!recuperando?session.user.id:null);
     if(typeof cloudSession==='function')cloudSession(client,session&&!recuperando?session.user.id:null);
     vis(form,!session&&!recuperando);vis(sair,!!session&&!recuperando);vis(recovery,recuperando);
     status.textContent=recuperando?'Crie uma nova senha com pelo menos 8 caracteres.':session?'Conta conectada: '+session.user.email+'. ':'Modo local. Entre ou crie uma conta.';
