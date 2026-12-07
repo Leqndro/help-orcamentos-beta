@@ -127,12 +127,25 @@
           );
         }
 
-        // Insere Canaleta F530 (calculada pela geometria real) logo após a Chapa
         if (chave === 'forro') {
-          const canaletaBarras = calcularCanaletaF530Forro();
-          itensCalculados.splice(1, 0,
-            { nome: 'Canaleta F530', quantidade: canaletaBarras, unidade: 'barras' }
-          );
+          let linear=0, perimetro=0, pendurais=0, unioes=0;
+          for (const f of orcamentoAtual.filter(it=>it.categoria==='Gesso' && it.nome==='Forro')) {
+            const l=Number(f.largura), c=Number(f.comprimento);
+            if (!(l>0 && c>0 && Number.isFinite(l) && Number.isFinite(c))) throw new Error('Informe largura e comprimento de todos os forros.');
+            const linhas=Math.max(1,Math.ceil(l/0.6-1e-9)-1);
+            linear+=linhas*c;
+            perimetro+=2*(l+c);
+            pendurais+=linhas*Math.ceil(c/0.6-1e-9);
+            unioes+=linhas*Math.max(0,Math.ceil(c/3-1e-9)-1);
+          }
+          const qtd=(nome,quantidade,unidade)=>({nome,quantidade,unidade});
+          itensCalculados.splice(0,itensCalculados.length,
+            qtd('Placa drywall 1,80 x 1,20 m',Math.ceil(area*1.05/2.16),'placas'),
+            qtd('Perfil F530 de 3 m',Math.ceil(linear*1.05/3),'barras'),
+            qtd('Tabica de 3 m',Math.ceil(perimetro*1.05/3),'barras'),
+            qtd('Pendural regulável',pendurais,'un'),
+            qtd('União F530',unioes,'un'),
+            ...['Arame galvanizado nº 10','Parafusos GN25','Fita telada','Massa para juntas','Buchas e parafusos de fixação'].map(nome=>qtd(nome,null,'')));
         }
 
         resultado.push({ titulo: tabela.titulo, area, itens: itensCalculados });
