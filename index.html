@@ -19,15 +19,15 @@
 <div id="app">
 
   <!-- ===== TELA 0: APRESENTAÇÃO (SPLASH) ===== -->
-  <section class="tela ativa" id="tela-splash">
+  <section class="tela ativa" id="tela-login">
     <main style="justify-content:center; align-items:center; flex:1; gap:0; text-align:center;">
       <img src="icon-192.png" alt="Help Orçamentos" style="width:84px; height:84px; border-radius:18px; margin-bottom:22px; box-shadow:0 6px 18px rgba(0,0,0,0.35);">
       <p style="color:var(--amarelo-obra); font-size:14px; font-weight:700; letter-spacing:0.06em; margin:0 0 6px 0;">HELP ORÇAMENTOS</p>
       <h1 style="color:var(--texto-claro); font-size:28px; font-weight:800; margin:0 0 6px 0; line-height:1.2;">Manutenção Predial</h1>
-      <p style="color:var(--texto-suave); font-size:14px; margin:0 0 44px 0;">Gestão de orçamentos e serviços</p>
+      <p style="color:var(--texto-suave); font-size:14px; margin:0 0 44px 0;">Acesse sua conta</p>
       <div style="width:100%;max-width:480px;text-align:left;margin-bottom:20px">
         <p id="auth-status" role="status" aria-live="polite" style="color:var(--texto-claro)">Carregando autenticação...</p>
-        <form id="auth-form">
+        <form id="auth-form" hidden style="display:none">
           <div class="campo"><label for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" required></div>
           <div class="campo"><label for="auth-senha">Senha</label><input id="auth-senha" type="password" autocomplete="current-password" required></div>
           <button class="btn btn-primario btn-bloco" type="submit">Entrar</button>
@@ -39,6 +39,16 @@
           <div class="campo"><label for="auth-repeat">Confirme a nova senha</label><input id="auth-repeat" type="password" autocomplete="new-password" minlength="8" required></div>
           <button class="btn btn-primario btn-bloco" type="submit">Salvar nova senha</button>
         </form>
+      </div>
+    </main>
+  </section>
+  <section class="tela" id="tela-splash">
+    <main style="justify-content:center; align-items:center; flex:1; gap:0; text-align:center;">
+      <img src="icon-192.png" alt="Help Orçamentos" style="width:84px; height:84px; border-radius:18px; margin-bottom:22px; box-shadow:0 6px 18px rgba(0,0,0,0.35);">
+      <p style="color:var(--amarelo-obra); font-size:14px; font-weight:700; letter-spacing:0.06em; margin:0 0 6px 0;">HELP ORÇAMENTOS</p>
+      <h1 style="color:var(--texto-claro); font-size:28px; font-weight:800; margin:0 0 6px 0; line-height:1.2;">Manutenção Predial</h1>
+      <p style="color:var(--texto-suave); font-size:14px; margin:0 0 44px 0;">Gestão de orçamentos e serviços</p>
+      <div style="width:100%;max-width:480px;text-align:left;margin-bottom:20px"><p id="auth-conta" style="color:var(--texto-claro)"></p>
         <button class="btn btn-secundario btn-bloco" type="button" id="auth-sair" hidden style="display:none">Sair da conta</button>
       </div>
       <p id="cloud-status" style="color:#dbeafe" role="status" aria-live="polite">Modo local</p>
@@ -350,12 +360,12 @@
 <script src="dados-ar-condicionado.js"></script>
 <script src="logo-data.js"></script>
 <script src="pdf.js?v=4.17"></script>
-<script src="app.js?v=4.16"></script>
+<script src="app.js?v=4.17"></script>
 <script src="pro.js?v=4.2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="cloud.js?v=4.3"></script>
 <script src="clientes.js?v=4.3"></script>
 <script src="os.js?v=1.1"></script>
-<script src="auth.js?v=4.6"></script>
+<script src="auth.js?v=4.7"></script>
 </body>
 </html>
