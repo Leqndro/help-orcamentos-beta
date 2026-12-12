@@ -66,7 +66,9 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
   let orcamentoSelecionadoId = null;
 
   /* ---------- NAVEGAÇÃO ---------- */
+  let acessoAutenticado=false;
   function irPara(idTela) {
+    if(!acessoAutenticado)idTela="tela-login";
     document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
     document.getElementById(idTela).classList.add('ativa');
   }
