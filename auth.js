@@ -7,19 +7,24 @@
   const redirectTo='https://leqndro.github.io/help-orcamentos-beta/';
   const vis=(node,show)=>{node.hidden=!show;node.style.display=show?'':'none';};
   if (!window.supabase) {
-    status.textContent='Autenticação indisponível. Verifique a internet. O modo local continua disponível.';
+    status.textContent='Autenticação indisponível. Verifique a internet.';
     vis(form,false); return;
   }
   const client=window.supabase.createClient('https://lgfakenndkqzxvsgwarh.supabase.co','sb_publishable_yow82eZiDm2UCDR8SdUNZA_A4A9lPAN');
   let recuperando=false, ocupado=false;
   function mostrar(session) {
+    const antes=acessoAutenticado;
+    acessoAutenticado=!!session&&!recuperando;
+    if(!acessoAutenticado)irPara("tela-login");
     if(typeof osSession==='function')osSession(client,session&&!recuperando?session.user.id:null);
     if(typeof clientesSession==='function')clientesSession(client,session&&!recuperando?session.user.id:null);
     if (typeof trocarContaPro === 'function') trocarContaPro(session && !recuperando ? session.user.id : null);
     if(typeof perfilSession==='function')perfilSession(client,session&&!recuperando?session.user.id:null);
     if(typeof cloudSession==='function')cloudSession(client,session&&!recuperando?session.user.id:null);
+    if(acessoAutenticado&&!antes)irPara('tela-splash');
+    el('auth-conta').textContent=acessoAutenticado?'Conta conectada: '+session.user.email:'';
     vis(form,!session&&!recuperando);vis(sair,!!session&&!recuperando);vis(recovery,recuperando);
-    status.textContent=recuperando?'Crie uma nova senha com pelo menos 8 caracteres.':session?'Conta conectada: '+session.user.email+'. ':'Modo local. Entre ou crie uma conta.';
+    status.textContent=recuperando?'Crie uma nova senha com pelo menos 8 caracteres.':session?'Conta conectada: '+session.user.email+'. ':'Entre ou crie uma conta.';
   }
   client.auth.onAuthStateChange((event,session)=>{
     if(event==='PASSWORD_RECOVERY') recuperando=true;
